@@ -42,6 +42,11 @@
       <div id="materials"></div>
       <p class="hint">Automatisk produktkoppling mot SEG E-nummerbanken är inte aktiverad i denna första version.</p>
     </section>
+    <section class="panel">
+      <h2>5. E-post och delning</h2>
+      <label>Mottagarens e-postadress<input id="emailRecipient" type="email" placeholder="namn@foretag.se"></label>
+      <p class="muted">Ämnesraden hämtas automatiskt från uppdragsnumret.</p>
+    </section>
     <section class="actions">
       <button type="button" id="pdfBtn">Skapa PDF</button>
       <button type="button" id="emailBtn" class="secondary">E-post / dela PDF</button>
@@ -54,6 +59,8 @@
   </section>
   <p class="footnote">Första arbetsversionen. Rapporter lagras på enheten och följer inte automatiskt med till andra telefoner eller datorer.</p>
 </main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
