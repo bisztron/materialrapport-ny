@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#172b3a">
+  <title>Materialrapport</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <div><div class="brand">MR</div><div><strong>Materialrapport</strong><small>Material- och arbetsredovisning</small></div></div>
+  <button id="newReport" class="secondary">＋ Ny materialrapport</button>
+</header>
+<main>
+  <section class="intro"><div><p class="eyebrow">ARBETSORDER</p><h1>Materialrapport</h1><p>Registrera material och arbetsredovisning per arbetstillfälle.</p></div><span id="saveState" class="save">Sparas automatiskt</span></section>
+  <form id="reportForm">
+    <section class="panel">
+      <h2>1. Grunduppgifter</h2>
+      <div class="grid">
+        <label>Datum<input id="date" type="date" required></label>
+        <label>Montör<input id="technician" autocomplete="name" placeholder="Namn"></label>
+        <label>Uppdragsnummer<input id="jobNumber" placeholder="Uppdragsnummer"></label>
+        <label>Servicebil<select id="serviceCar"><option value="">Välj</option><option>Ja</option><option>Nej</option></select></label>
+      </div>
+      <label id="serviceReasonWrap" class="conditional hidden">Anledning till att servicebil inte används<textarea id="serviceReason" rows="2"></textarea></label>
+    </section>
+    <section class="panel">
+      <h2>2. Arbetsförklaring</h2>
+      <label>Beskrivning av utfört arbete<textarea id="workDescription" rows="4" placeholder="Beskriv arbetet..."></textarea></label>
+      <label class="short">Är jobbet faktureringsklart?<select id="invoiceReady"><option value="">Välj</option><option>Ja</option><option>Nej</option></select></label>
+      <label id="invoiceReasonWrap" class="conditional hidden">Anledning till att arbetet ännu inte är faktureringsklart<textarea id="invoiceReason" rows="2"></textarea></label>
+    </section>
+    <section class="panel">
+      <h2>3. Skattereduktion</h2>
+      <label class="short">Typ<select id="taxReduction"><option>Ingen</option><option>ROT</option><option>RUT</option><option>Grönt avdrag</option></select></label>
+    </section>
+    <section class="panel">
+      <div class="section-head"><div><h2>4. Materialförteckning</h2><p class="muted">En ny rad visas automatiskt när du börjar fylla i den sista raden.</p></div><button type="button" id="addRow" class="secondary">＋ Lägg till rad</button></div>
+      <div class="materials-head"><span>E-nummer</span><span>Material</span><span>Antal</span><span>Uttag</span><span></span></div>
+      <div id="materials"></div>
+      <p class="hint">Automatisk produktkoppling mot SEG E-nummerbanken är inte aktiverad i denna första version.</p>
+    </section>
+    <section class="actions">
+      <button type="button" id="pdfBtn">Skapa PDF</button>
+      <button type="button" id="emailBtn" class="secondary">E-post / dela PDF</button>
+      <button type="button" id="clearBtn" class="danger">Rensa aktuell rapport</button>
+    </section>
+  </form>
+  <section class="panel history">
+    <div class="section-head"><div><h2>Tidigare rapporter</h2><p class="muted">Sparas lokalt i den här webbläsaren.</p></div></div>
+    <div id="historyList" class="history-list"></div>
+  </section>
+  <p class="footnote">Första arbetsversionen. Rapporter lagras på enheten och följer inte automatiskt med till andra telefoner eller datorer.</p>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
