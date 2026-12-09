@@ -55,22 +55,40 @@ function buildPdfBlob(d){
 }
 async function makePdf(){try{const blob=buildPdfBlob(collect());const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download=`Materialredovisning-${collect().jobNumber||"utan-uppdragsnummer"}.pdf`;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);}catch(e){alert(e.message);}}
 async function sharePdf(){
-  const d=collect();const recipient=$("emailRecipient")?.value.trim()||"";
-  if(recipient&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(recipient)){alert("Ange en giltig e-postadress.");return;}
-  const subject=`Material avser – ${d.jobNumber||""}`;
+  const d=collect();
+  const recipient=$("emailRecipient")?.value.trim()||"";
+  if(recipient&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(recipient)){
+    alert("Ange en giltig e-postadress.");
+    return;
+  }
+  const jobNumber=(d.jobNumber||"").trim();
+  if(!jobNumber){
+    alert("Fyll i uppdragsnummer först. Det används i ämnesraden.");
+    $("jobNumber")?.focus();
+    return;
+  }
+  const subject=`Material avser – ${jobNumber}`;
   const body="Dokumentet avser åtgånget material för ovanstående uppdrag.\n\nSe bifogad materialrapport.";
   try{
     const blob=buildPdfBlob(d);
-    const file=new File([blob],`Materialredovisning-${d.jobNumber||"utan-uppdragsnummer"}.pdf`,{type:"application/pdf"});
-    if(navigator.canShare?.({files:[file]})&&navigator.share){
-      await navigator.share({files:[file],title:subject,text:body});
-      return;
-    }
-    const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download=file.name;a.click();setTimeout(()=>URL.revokeObjectURL(url),3000);
-    const mail=`mailto:${encodeURIComponent(recipient)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body+"\n\nPDF-filen har laddats ner. Bifoga den i e-postmeddelandet.")}`;
-    location.href=mail;
-    alert("PDF-filen har laddats ner. E-post öppnas; bifoga den nedladdade PDF-filen innan du skickar.");
-  }catch(e){alert(e.message);}
+    const filename=`Materialredovisning-${jobNumber}.pdf`;
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement("a");
+    a.href=url;
+    a.download=filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),10000);
+
+    // Use mailto explicitly so the subject is passed as an email subject,
+    // rather than relying on Web Share's title field (which email apps may ignore).
+    const mailto=`mailto:${encodeURIComponent(recipient)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body+"\n\nBifoga den nedladdade PDF-filen: "+filename)}`;
+    setTimeout(()=>{ window.location.href=mailto; },500);
+    alert("PDF-filen laddas ner och e-post öppnas med uppdragsnumret i ämnesraden. Bifoga PDF-filen innan du skickar.");
+  }catch(e){
+    alert(e.message);
+  }
 }
 fields.forEach(k=>$(k).addEventListener("input",()=>{setConditional();scheduleSave();}));
 $("addRow").onclick=()=>materialRow();$("newReport").onclick=newReport;$("pdfBtn").onclick=makePdf;$("emailBtn").onclick=sharePdf;

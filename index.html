@@ -4,15 +4,21 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#172b3a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Materialrapport">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon.svg">
   <title>Materialrapport</title>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=mobile2">
 </head>
 <body>
 <header class="topbar">
   <div><div class="brand">MR</div><div><strong>Materialrapport</strong><small>Material- och arbetsredovisning</small></div></div>
   <button id="newReport" class="secondary">＋ Ny materialrapport</button>
 </header>
-<main>
+<main id="appMain">
   <section class="intro"><div><p class="eyebrow">ARBETSORDER</p><h1>Materialrapport</h1><p>Registrera material och arbetsredovisning per arbetstillfälle.</p></div><span id="saveState" class="save">Sparas automatiskt</span></section>
   <form id="reportForm">
     <section class="panel">
@@ -61,6 +67,6 @@
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
-<script src="app.js"></script>
-</body>
+<script src="app.js?v=mobile2"></script>
+<script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));}</script>\n</body>
 </html>
