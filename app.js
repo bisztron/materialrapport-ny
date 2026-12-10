@@ -13,7 +13,7 @@ for (const [eno, product] of Object.entries(productCatalog)) {
 }
 localStorage.setItem(PRODUCT_STORE, JSON.stringify(productCatalog));
 const fields = ["date","technician","jobNumber","serviceCar","serviceReason","parkingFee","workDescription","invoiceReady","invoiceReason","taxReduction"];
-function updateEmailSubject(){const job=($("jobNumber")?.value||"").trim();const preview=$("emailSubjectPreview");if(preview)preview.textContent=job?`Material avser – ${job}`:"Material avser – ange uppdragsnummer";}
+function updateEmailSubject(){const job=($("jobNumber")?.value||"").trim();const preview=$("emailSubjectPreview");if(preview)preview.textContent=job?`Material redovisning för uppdragsnr ${job}`:"Material redovisning för uppdragsnr [saknas]";}
 function today(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;}
 function materialRow(item={}) {
   const row=document.createElement("div"); row.className="material-row";
@@ -106,7 +106,7 @@ async function sharePdf(){
     $("jobNumber")?.focus();
     return;
   }
-  const subject=`Material avser – ${jobNumber}`;
+  const subject=`Material redovisning för uppdragsnr ${jobNumber}`;
   const body="Dokumentet avser åtgånget material för ovanstående uppdrag.\n\nSe bifogad materialrapport.";
   try{
     const blob=buildPdfBlob(d);
