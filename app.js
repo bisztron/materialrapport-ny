@@ -111,6 +111,15 @@ async function sharePdf(){
   try{
     const blob=buildPdfBlob(d);
     const filename=`Materialredovisning-${jobNumber}.pdf`;
+    const file=new File([blob],filename,{type:"application/pdf"});
+
+    // Native share attaches the actual PDF file when the browser/device supports file sharing.
+    if(navigator.share && navigator.canShare && navigator.canShare({files:[file]})){
+      await navigator.share({files:[file],title:subject,text:body});
+      return;
+    }
+
+    // Fallback: browsers without file sharing download the PDF and open a prefilled email.
     const url=URL.createObjectURL(blob);
     const a=document.createElement("a");
     a.href=url;
@@ -119,14 +128,12 @@ async function sharePdf(){
     a.click();
     a.remove();
     setTimeout(()=>URL.revokeObjectURL(url),10000);
-
-    // Use mailto explicitly so the subject is passed as an email subject,
-    // rather than relying on Web Share's title field (which email apps may ignore).
     const mailto=`mailto:${encodeURIComponent(recipient)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body+"\n\nBifoga den nedladdade PDF-filen: "+filename)}`;
     setTimeout(()=>{ window.location.href=mailto; },500);
-    alert("PDF-filen laddas ner och e-post öppnas med uppdragsnumret i ämnesraden. Bifoga PDF-filen innan du skickar.");
+    alert("Den här webbläsaren kan inte bifoga PDF automatiskt. PDF-filen laddas ner och mejlet öppnas – bifoga filen innan du skickar.");
   }catch(e){
-    alert(e.message);
+    if(e.name==="AbortError") return;
+    alert("Kunde inte dela PDF-filen: "+e.message);
   }
 }
 fields.forEach(k=>$(k).addEventListener("input",()=>{setConditional();scheduleSave();}));
