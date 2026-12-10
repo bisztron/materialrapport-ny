@@ -107,7 +107,9 @@ async function sharePdf(){
     return;
   }
   const subject=`Material avser ${jobNumber}`;
-  const body=`Dokumentet avser åtgånget material för ovanstående uppdrag.\n\nSe bifogad materialrapport.`;
+const body=`Material avser ${jobNumber}
+
+Se bifogad materialrapport.`;
   try{
     const blob=buildPdfBlob(d);
     const filename=`Materialredovisning-${jobNumber}.pdf`;
