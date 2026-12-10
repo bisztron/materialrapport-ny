@@ -5,13 +5,13 @@ let reports = JSON.parse(localStorage.getItem(STORE) || "[]");
 let debounce;
 const PRODUCT_STORE = "materialrapport.products.v1";
 let productCatalog = JSON.parse(localStorage.getItem(PRODUCT_STORE) || "{}");
-// Verified public Ahlsell product entry; new products can be saved locally after lookup.
-productCatalog["1377701"] = productCatalog["1377701"] || {
-  name: "Plejd Dosdimmer 300VA LED mesh BT DIM-01",
-  brand: "Plejd",
-  article: "DIM-01",
-  url: "https://www.ahlsell.se/products/el/installationsmateriel-11-18/13-rorelse-tid-ljusstyrning/ljusreglering/dosdimmer/1377701/"
-};
+// SEG product lookups are cached locally after a successful search.
+const SEG_WORKER_URL = "https://mute-art-946d.bisztron.workers.dev/";
+// Discard obsolete Ahlsell lookup URLs so those E-numbers are refreshed from SEG.
+for (const [eno, product] of Object.entries(productCatalog)) {
+  if ((product.url || "").includes("ahlsell.se")) delete productCatalog[eno];
+}
+localStorage.setItem(PRODUCT_STORE, JSON.stringify(productCatalog));
 const fields = ["date","technician","jobNumber","serviceCar","serviceReason","parkingFee","workDescription","invoiceReady","invoiceReason","taxReduction"];
 function today(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;}
 function materialRow(item={}) {
@@ -24,17 +24,26 @@ function materialRow(item={}) {
   const meta=row.querySelector('.product-meta');
   const lookup=row.querySelector('.lookup-product');
   function applyProduct(product){nameInput.value=product.name||nameInput.value;meta.textContent=[product.brand,product.article].filter(Boolean).join(' · ');row.dataset.productUrl=product.url||'';scheduleSave();}
-  function lookupProduct(){
-    const eno=enoInput.value.trim();
-    if(!eno){alert('Ange E-nummer först.');enoInput.focus();return;}
-    const product=productCatalog[eno];
-    if(product){applyProduct(product);if(product.url)window.open(product.url,'_blank','noopener');return;}
-    const url=`https://www.google.com/search?q=${encodeURIComponent('site:ahlsell.se/products '+eno)}`;
-    window.open(url,'_blank','noopener');
-    meta.textContent='Ingen sparad träff. Kontrollera Ahlsell-resultatet och fyll i benämningen manuellt.';
+  async function lookupProduct(){
+    const eno=enoInput.value.replace(/\D/g,"");
+    if(!/^\d{7}$/.test(eno)){meta.textContent="Ange ett E-nummer med 7 siffror.";enoInput.focus();return;}
+    enoInput.value=eno;
+    if(productCatalog[eno]){applyProduct(productCatalog[eno]);meta.textContent += " · Sparad lokalt";return;}
+    lookup.disabled=true;lookup.textContent="Söker…";meta.textContent="Söker i SEG:s E-nummersökning…";
+    try{
+      const response=await fetch(`${SEG_WORKER_URL}?eno=${encodeURIComponent(eno)}`,{method:"GET",headers:{Accept:"application/json"}});
+      const result=await response.json();
+      if(!response.ok) throw new Error(result.error||"Sökningen misslyckades.");
+      if(!result.found){meta.textContent="Ingen träff i SEG. Du kan fylla i materialnamnet manuellt.";return;}
+      const product={name:result.name||"",brand:result.brand||"",article:result.articleNumber||"",url:result.url||""};
+      productCatalog[eno]=product;localStorage.setItem(PRODUCT_STORE,JSON.stringify(productCatalog));applyProduct(product);
+      meta.textContent=[product.brand,product.article].filter(Boolean).join(" · ") || "Hämtad från SEG";
+    }catch(error){meta.textContent=error.message||"Kunde inte nå SEG. Fyll i benämningen manuellt.";}
+    finally{lookup.disabled=false;lookup.textContent="Sök";}
   }
   lookup.addEventListener('click',lookupProduct);
-  enoInput.addEventListener('change',()=>{const product=productCatalog[enoInput.value.trim()];if(product)applyProduct(product);});
+  enoInput.addEventListener('keydown',event=>{if(event.key==="Enter"){event.preventDefault();lookupProduct();}});
+  enoInput.addEventListener('change',()=>{const eno=enoInput.value.replace(/\D/g,"");if(productCatalog[eno])applyProduct(productCatalog[eno]);});
   nameInput.addEventListener('change',()=>{
     const eno=enoInput.value.trim(), name=nameInput.value.trim();
     if(eno&&name){productCatalog[eno]={...(productCatalog[eno]||{}),name};localStorage.setItem(PRODUCT_STORE,JSON.stringify(productCatalog));}
@@ -44,7 +53,7 @@ function materialRow(item={}) {
   $("materials").append(row);
 }
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
-function getMaterials(){return [...$("materials").children].map(r=>({eno:r.children[0].value.trim(),name:r.children[1].value.trim(),qty:r.children[2].value,source:r.children[3].value})).filter(x=>x.eno||x.name||x.qty||x.source);}
+function getMaterials(){return [...$("materials").children].map(r=>({eno:r.querySelector(".material-eno")?.value.trim()||"",name:r.querySelector(".material-name")?.value.trim()||"",qty:r.querySelector('input[aria-label="Antal"]')?.value||"",source:r.querySelector('select[aria-label="Uttag"]')?.value||""})).filter(x=>x.eno||x.name||x.qty||x.source);}
 function ensureBlankRow(){const rows=[...$("materials").children];if(!rows.length||[...rows.at(-1).querySelectorAll("input")].some(i=>i.value.trim())||rows.at(-1).querySelector("select").value)materialRow();}
 function collect(){const data={id:reportId,updated:new Date().toISOString(),materials:getMaterials()};fields.forEach(k=>data[k]=$(k).value);return data;}
 function setConditional(){ $("serviceReasonWrap").classList.toggle("hidden",$("serviceCar").value!=="Nej");$("invoiceReasonWrap").classList.toggle("hidden",$("invoiceReady").value!=="Nej");}

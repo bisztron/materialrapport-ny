@@ -46,7 +46,7 @@
       <div class="section-head"><div><h2>4. Materialförteckning</h2><p class="muted">En ny rad visas automatiskt när du börjar fylla i den sista raden.</p></div><button type="button" id="addRow" class="secondary">＋ Lägg till rad</button></div>
       <div class="materials-head"><span>E-nummer</span><span>Material</span><span>Antal</span><span>Uttag</span><span></span></div>
       <div id="materials"></div>
-      <p class="hint">Skriv E-nummer och tryck på Sök. Kända produkter fylls i automatiskt. Övriga söks på Ahlsell och kan sparas i din lokala produktlista när du fyllt i benämningen.</p>
+      <p class="hint">Skriv E-nummer och tryck på Sök. Materialnamnet hämtas automatiskt från SEG i bakgrunden. Hittade produkter sparas lokalt för snabbare sökning nästa gång. Ingen produktsida öppnas.</p>
     </section>
     <section class="panel">
       <h2>5. E-post och delning</h2>
@@ -67,6 +67,6 @@
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
-<script src="app.js?v=product1"></script>
+<script src="app.js?v=seg1"></script>
 <script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));}</script>\n</body>
 </html>
