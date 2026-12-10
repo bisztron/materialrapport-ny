@@ -18,3 +18,6 @@
 4. Testa på riktiga enheter innan den gamla webbplatsen ersätts.
 
 Projektet är fristående från Kundregistrering.
+
+
+Version 6: Ämnesraden skickas även som första raden i delningstexten eftersom Outlook på iOS inte använder navigator.share title som ämnesrad. Cacheversion uppdaterad.
