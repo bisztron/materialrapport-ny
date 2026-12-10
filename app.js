@@ -92,7 +92,6 @@ function buildPdfBlob(d){
   for(let p=1;p<=pages;p++){doc.setPage(p);doc.setFontSize(8);doc.setTextColor(110);doc.text(`Materialrapport · Sida ${p} av ${pages}`,left,287);}
   return doc.output("blob");
 }
-async function makePdf(){try{const blob=buildPdfBlob(collect());const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download=`Materialredovisning-${collect().jobNumber||"utan-uppdragsnummer"}.pdf`;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);}catch(e){alert(e.message);}}
 async function sharePdf(){
   const d=collect();
   const recipient=$("emailRecipient")?.value.trim()||"";
@@ -137,6 +136,6 @@ async function sharePdf(){
   }
 }
 fields.forEach(k=>$(k).addEventListener("input",()=>{setConditional();scheduleSave();}));
-$("addRow").onclick=()=>materialRow();$("newReport").onclick=newReport;$("pdfBtn").onclick=makePdf;$("emailBtn").onclick=sharePdf;
+$("addRow").onclick=()=>materialRow();$("newReport").onclick=newReport;$("emailBtn").onclick=sharePdf;
 $("clearBtn").onclick=()=>{if(!confirm("Rensa endast den aktuella rapporten? Tidigare rapporter behålls."))return;fields.forEach(k=>$(k).value="");$("date").value=today();$("taxReduction").value="Ingen";$("materials").innerHTML="";materialRow();setConditional();scheduleSave();};
 if(reports.length){load(reports[0]);}else{ $("date").value=today();materialRow();save();}renderHistory();
