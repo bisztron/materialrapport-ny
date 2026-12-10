@@ -3,13 +3,43 @@ const STORE = "materialrapport.v1";
 let reportId = crypto.randomUUID();
 let reports = JSON.parse(localStorage.getItem(STORE) || "[]");
 let debounce;
+const PRODUCT_STORE = "materialrapport.products.v1";
+let productCatalog = JSON.parse(localStorage.getItem(PRODUCT_STORE) || "{}");
+// Verified public Ahlsell product entry; new products can be saved locally after lookup.
+productCatalog["1377701"] = productCatalog["1377701"] || {
+  name: "Plejd Dosdimmer 300VA LED mesh BT DIM-01",
+  brand: "Plejd",
+  article: "DIM-01",
+  url: "https://www.ahlsell.se/products/el/installationsmateriel-11-18/13-rorelse-tid-ljusstyrning/ljusreglering/dosdimmer/1377701/"
+};
 const fields = ["date","technician","jobNumber","serviceCar","serviceReason","parkingFee","workDescription","invoiceReady","invoiceReason","taxReduction"];
 function today(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;}
 function materialRow(item={}) {
   const row=document.createElement("div"); row.className="material-row";
-  row.innerHTML=`<input aria-label="E-nummer" placeholder="E-nummer" inputmode="numeric" value="${esc(item.eno||"")}"><input aria-label="Material" placeholder="Material / benämning" value="${esc(item.name||"")}"><input aria-label="Antal" type="number" min="0" step="any" placeholder="Antal" value="${esc(item.qty||"")}"><select aria-label="Uttag"><option value="">Välj uttag</option><option value="Från bilen">Från bilen</option><option value="Från grossist">Från grossist</option></select><button type="button" class="remove" aria-label="Ta bort rad">×</button>`;
+  row.innerHTML=`<div class="material-eno-wrap"><input aria-label="E-nummer" class="material-eno" placeholder="E-nummer" inputmode="numeric" value="${esc(item.eno||"")}"><button type="button" class="lookup-product secondary" title="Slå upp E-nummer">Sök</button></div><div class="material-name-wrap"><input aria-label="Material" class="material-name" placeholder="Material / benämning" value="${esc(item.name||"")}"><small class="product-meta"></small></div><input aria-label="Antal" type="number" min="0" step="any" placeholder="Antal" value="${esc(item.qty||"")}"><select aria-label="Uttag"><option value="">Välj uttag</option><option value="Från bilen">Från bilen</option><option value="Från grossist">Från grossist</option></select><button type="button" class="remove" aria-label="Ta bort rad">×</button>`;
   row.children[3].value=item.source||"";
   row.querySelectorAll("input,select").forEach(el=>el.addEventListener("input",()=>{ensureBlankRow();scheduleSave();}));
+  const enoInput=row.querySelector('.material-eno');
+  const nameInput=row.querySelector('.material-name');
+  const meta=row.querySelector('.product-meta');
+  const lookup=row.querySelector('.lookup-product');
+  function applyProduct(product){nameInput.value=product.name||nameInput.value;meta.textContent=[product.brand,product.article].filter(Boolean).join(' · ');row.dataset.productUrl=product.url||'';scheduleSave();}
+  function lookupProduct(){
+    const eno=enoInput.value.trim();
+    if(!eno){alert('Ange E-nummer först.');enoInput.focus();return;}
+    const product=productCatalog[eno];
+    if(product){applyProduct(product);if(product.url)window.open(product.url,'_blank','noopener');return;}
+    const url=`https://www.google.com/search?q=${encodeURIComponent('site:ahlsell.se/products '+eno)}`;
+    window.open(url,'_blank','noopener');
+    meta.textContent='Ingen sparad träff. Kontrollera Ahlsell-resultatet och fyll i benämningen manuellt.';
+  }
+  lookup.addEventListener('click',lookupProduct);
+  enoInput.addEventListener('change',()=>{const product=productCatalog[enoInput.value.trim()];if(product)applyProduct(product);});
+  nameInput.addEventListener('change',()=>{
+    const eno=enoInput.value.trim(), name=nameInput.value.trim();
+    if(eno&&name){productCatalog[eno]={...(productCatalog[eno]||{}),name};localStorage.setItem(PRODUCT_STORE,JSON.stringify(productCatalog));}
+  });
+  if(item.eno&&productCatalog[item.eno]&&!item.name)applyProduct(productCatalog[item.eno]);
   row.querySelector(".remove").addEventListener("click",()=>{row.remove();ensureBlankRow();scheduleSave();});
   $("materials").append(row);
 }

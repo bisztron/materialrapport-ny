@@ -88,3 +88,11 @@ button.secondary{background:#e8eff2;color:#23404e}button.danger{background:#fff0
   .grid input, .grid select { display: block; width: 100%; min-width: 0; max-width: 100%; }
   .grid input[type="date"] { -webkit-appearance: none; appearance: none; box-sizing: border-box; }
 }
+
+/* E-number product lookup */
+.material-eno-wrap{display:flex;gap:6px;min-width:0}
+.material-eno-wrap input{min-width:0;flex:1}
+.lookup-product{padding:8px 10px;white-space:nowrap}
+.material-name-wrap{min-width:0}
+.material-name-wrap input{width:100%;min-width:0}
+.product-meta{display:block;color:#607582;font-size:11px;margin:3px 2px 0;min-height:0}
